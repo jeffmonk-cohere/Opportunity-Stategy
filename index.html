@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipeline Strategy — Cohere Energy Americas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080808;--surface:#111;--card:#161616;--card-h:#1b1b1b;
+  --border:#252525;--border-s:#363636;
+  --copper:#c8783c;--copper-l:#d4894f;--copper-d:rgba(200,120,60,.13);--copper-b:rgba(200,120,60,.28);
+  --red:#d95f5f;--red-d:rgba(217,95,95,.11);--red-b:rgba(217,95,95,.25);
+  --amber:#c98f1a;--amber-d:rgba(201,143,26,.11);--amber-b:rgba(201,143,26,.25);
+  --green:#4aa876;--green-d:rgba(74,168,118,.11);--green-b:rgba(74,168,118,.25);
+  --blue:#4a8fd4;
+  --txt:#e0e0e0;--txt-s:#999;--txt-m:#555;
+  --r:6px;--font:'Space Grotesk',-apple-system,BlinkMacSystemFont,system-ui,sans-serif
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+.page{max-width:1180px;margin:0 auto;padding:2rem 2rem 5rem}
+
+/* HEADER */
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;border-bottom:1px solid var(--border);padding-bottom:1.5rem;margin-bottom:1.75rem}
+.hdr-brand{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--copper);text-transform:uppercase;margin-bottom:6px}
+.hdr-title{font-size:20px;font-weight:700;color:var(--txt);margin-bottom:3px}
+.hdr-meta{font-size:12px;color:var(--txt-m)}
+.hdr-btns{display:flex;align-items:center;gap:8px;flex-shrink:0;padding-top:4px}
+.icon-btn{background:transparent;border:1px solid var(--border-s);border-radius:var(--r);padding:5px 12px;font-size:12px;color:var(--txt-s);cursor:pointer;font-family:var(--font);font-weight:500;display:flex;align-items:center;gap:5px;transition:all .12s;white-space:nowrap}
+.icon-btn:hover{border-color:var(--copper);color:var(--copper)}
+
+/* METRICS */
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.5rem}
+.mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.1rem}
+.mc-lbl{font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--txt-m);text-transform:uppercase;margin-bottom:6px}
+.mc-val{font-size:26px;font-weight:700;line-height:1;margin-bottom:4px}
+.mc-sub{font-size:11px;color:var(--txt-m)}
+
+/* CHART */
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;margin-bottom:1.5rem}
+.chart-lbl{font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--txt-m);text-transform:uppercase;margin-bottom:1rem}
+
+/* TIER STRIPS */
+.tier-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem}
+.tier-strip{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:.75rem 1rem}
+.tier-head{font-size:12px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.tier-accts{font-size:11px;color:var(--txt-m);line-height:1.6}
+
+/* PROGRESS */
+.prog-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:1.5rem}
+.prog-title{font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--txt-m);text-transform:uppercase;margin-bottom:.75rem}
+.prog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.prog-item{display:flex;flex-direction:column;gap:5px}
+.prog-row{display:flex;justify-content:space-between;align-items:baseline}
+.prog-name{font-size:12px;color:var(--txt-s)}
+.prog-count{font-size:11px;color:var(--txt-m)}
+.prog-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--copper);border-radius:2px;transition:width .4s ease;width:0%}
+
+/* FILTERS */
+.filter-row{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.fbtn{background:transparent;border:1px solid var(--border-s);border-radius:var(--r);padding:5px 14px;font-size:12px;cursor:pointer;color:var(--txt-s);font-family:var(--font);font-weight:500;transition:all .12s}
+.fbtn:hover{border-color:var(--copper);color:var(--txt)}
+.fbtn.on{background:var(--copper-d);border-color:var(--copper);color:var(--copper)}
+
+/* CARD GRID */
+.cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* DEAL CARD */
+.deal{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.1rem;cursor:pointer;transition:border-color .12s,background .12s}
+.deal:hover{background:var(--card-h);border-color:var(--border-s)}
+.deal.open{border-color:var(--copper)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.card-left{min-width:0;flex:1}
+.card-acct{font-size:14px;font-weight:700;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-opp{font-size:11px;color:var(--txt-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.card-amt{font-size:15px;font-weight:700;white-space:nowrap;flex-shrink:0}
+.bdg-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.bdg{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:3px;white-space:nowrap;letter-spacing:.01em}
+.b-r{background:var(--red-d);color:var(--red);border:1px solid var(--red-b)}
+.b-a{background:var(--amber-d);color:var(--amber);border:1px solid var(--amber-b)}
+.b-g{background:var(--green-d);color:var(--green);border:1px solid var(--green-b)}
+.b-n{background:rgba(255,255,255,.04);color:var(--txt-m);border:1px solid var(--border)}
+.card-seg{font-size:11px;color:var(--txt-m);margin-bottom:10px}
+
+/* STATUS FIELDS */
+.status-block{background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:5px;padding:9px 11px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}
+.status-checks{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.chk-lbl{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:11px;color:var(--txt-m);user-select:none;white-space:nowrap;transition:color .1s}
+.chk-lbl:hover{color:var(--txt-s)}
+.chk-lbl.ck{color:var(--copper)}
+.chk-lbl input[type=checkbox]{accent-color:var(--copper);width:13px;height:13px;cursor:pointer;flex-shrink:0}
+.status-ob{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ob-lbl{font-size:10px;font-weight:600;letter-spacing:.05em;color:var(--txt-m);white-space:nowrap}
+.seg-ctrl{display:flex;border:1px solid var(--border-s);border-radius:4px;overflow:hidden}
+.seg-btn{background:transparent;border:none;border-right:1px solid var(--border-s);padding:3px 9px;font-size:10px;font-weight:500;cursor:pointer;color:var(--txt-m);font-family:var(--font);white-space:nowrap;transition:all .1s}
+.seg-btn:last-child{border-right:none}
+.seg-btn:hover{background:rgba(255,255,255,.05);color:var(--txt-s)}
+.seg-btn.seg-on{background:var(--copper-d);color:var(--copper);font-weight:700}
+.comp-pill{margin-left:auto;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;background:rgba(255,255,255,.05);color:var(--txt-m);border:1px solid var(--border);white-space:nowrap;flex-shrink:0}
+.comp-pill.p1{background:var(--red-d);color:var(--red);border-color:var(--red-b)}
+.comp-pill.p2{background:var(--amber-d);color:var(--amber);border-color:var(--amber-b)}
+.comp-pill.p3{background:var(--green-d);color:var(--green);border-color:var(--green-b)}
+
+/* EXPAND */
+.card-expand{display:none;border-top:1px solid var(--border);padding-top:12px;margin-top:4px}
+.ctx-txt{font-size:12px;color:var(--txt-s);line-height:1.65;margin-bottom:12px}
+.acts-lbl{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--txt-m);margin-bottom:8px}
+.acts{list-style:none}
+.acts li{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:12px;color:var(--txt-s);line-height:1.45}
+.anum{min-width:18px;height:18px;background:var(--copper-d);color:var(--copper);border:1px solid var(--copper-b);border-radius:50%;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.deep-btn{margin-top:12px;font-size:11px;padding:5px 12px;border:1px solid var(--border-s);border-radius:var(--r);background:transparent;cursor:pointer;color:var(--txt-m);font-family:var(--font);display:inline-flex;align-items:center;gap:5px;transition:all .12s}
+.deep-btn:hover{border-color:var(--copper);color:var(--copper)}
+.tog-row{font-size:10px;color:var(--txt-m);text-align:right;margin-top:6px;display:flex;align-items:center;justify-content:flex-end;gap:3px}
+
+/* COLORS */
+.c-copper{color:var(--copper)}
+.c-red{color:var(--red)}
+.c-amber{color:var(--amber)}
+.c-green{color:var(--green)}
+
+/* PRINT */
+@media print{
+  body{background:#fff;color:#000}
+  .hdr-btns,.filter-row,.deep-btn{display:none!important}
+  .deal{break-inside:avoid;border:1px solid #ccc}
+  .cards-grid{display:block}
+  .status-block{background:#f9f9f9;border-color:#ddd}
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .cards-grid{grid-template-columns:1fr}
+  .metric-grid{grid-template-columns:1fr 1fr}
+  .tier-row{grid-template-columns:1fr}
+  .prog-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .page{padding:1rem 1rem 3rem}
+  .hdr{flex-direction:column;gap:8px}
+  .metric-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div>
+    <div class="hdr-brand">Cohere · Energy Americas</div>
+    <div class="hdr-title">Pipeline Strategy Command Center</div>
+    <div class="hdr-meta">Jeff Monk · Enterprise Field Sales · <span id="today-date"></span></div>
+  </div>
+  <div class="hdr-btns">
+    <button class="icon-btn" onclick="resetAll()"><i class="ti ti-refresh" style="font-size:13px"></i> Reset status</button>
+    <button class="icon-btn" onclick="window.print()"><i class="ti ti-printer" style="font-size:13px"></i> Print</button>
+  </div>
+</div>
+
+<!-- METRICS -->
+<div class="metric-grid">
+  <div class="mc">
+    <div class="mc-lbl">Total pipeline</div>
+    <div class="mc-val c-copper">$7.6M</div>
+    <div class="mc-sub">28 opportunities</div>
+  </div>
+  <div class="mc">
+    <div class="mc-lbl">Tier 1 — close by Sep 30</div>
+    <div class="mc-val c-red">$1.0M</div>
+    <div class="mc-sub">4 deals · Solution Design</div>
+  </div>
+  <div class="mc">
+    <div class="mc-lbl">Tier 2 — advance in Q4</div>
+    <div class="mc-val c-amber">$2.7M</div>
+    <div class="mc-sub">10 deals · in motion</div>
+  </div>
+  <div class="mc">
+    <div class="mc-lbl">Tier 3 — build pipeline</div>
+    <div class="mc-val c-green">$3.9M</div>
+    <div class="mc-sub">14 deals · early stage</div>
+  </div>
+</div>
+
+<!-- CHART -->
+<div class="chart-card">
+  <div class="chart-lbl">Pipeline by close date</div>
+  <div style="position:relative;height:150px">
+    <canvas id="cdChart" role="img" aria-label="Pipeline close-date concentration: Sep 30 $1.0M, Nov 30 $0.2M, Dec 18 $0.3M, Dec 31 $5.1M, Mar 27 $1.0M"></canvas>
+  </div>
+</div>
+
+<!-- TIER STRIPS -->
+<div class="tier-row">
+  <div class="tier-strip">
+    <div class="tier-head c-red"><i class="ti ti-clock" style="font-size:13px"></i>Tier 1 — close now</div>
+    <div class="tier-accts">Weatherford · EPRI · Southern Company · South Central Power</div>
+  </div>
+  <div class="tier-strip">
+    <div class="tier-head c-amber"><i class="ti ti-arrow-right" style="font-size:13px"></i>Tier 2 — advance</div>
+    <div class="tier-accts">Enbridge (×2) · Oxy · ONEOK · OPG · Murphy Oil · Enterprise · Edison · Southern Nuclear · Rextag</div>
+  </div>
+  <div class="tier-strip">
+    <div class="tier-head c-green"><i class="ti ti-plus" style="font-size:13px"></i>Tier 3 — build</div>
+    <div class="tier-accts">Con Ed · SMUD · National Grid · Baker Hughes · ExxonMobil · Holtec · Noble · Nabors · SLB · EQT · TC Energy · CRC · Williams · Cheniere</div>
+  </div>
+</div>
+
+<!-- CHECKLIST PROGRESS -->
+<div class="prog-section">
+  <div class="prog-title">Checklist progress across all 28 deals</div>
+  <div class="prog-grid">
+    <div class="prog-item">
+      <div class="prog-row">
+        <span class="prog-name">Regulatory review complete</span>
+        <span class="prog-count" id="pg-reg">0 / 28</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="pf-reg"></div></div>
+    </div>
+    <div class="prog-item">
+      <div class="prog-row">
+        <span class="prog-name">Top 5 POC use cases established</span>
+        <span class="prog-count" id="pg-poc">0 / 28</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="pf-poc"></div></div>
+    </div>
+    <div class="prog-item">
+      <div class="prog-row">
+        <span class="prog-name">Vendor onboarding complete</span>
+        <span class="prog-count" id="pg-ob">0 / 28</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="pf-ob"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<div class="filter-row" id="ftabs">
+  <button class="fbtn on" onclick="doFilter('all',this)">All (28)</button>
+  <button class="fbtn" onclick="doFilter(1,this)">Tier 1 — close (4)</button>
+  <button class="fbtn" onclick="doFilter(2,this)">Tier 2 — advance (10)</button>
+  <button class="fbtn" onclick="doFilter(3,this)">Tier 3 — build (14)</button>
+</div>
+
+<!-- CARDS -->
+<div class="cards-grid" id="dgrid"></div>
+
+</div><!-- end .page -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const D=[
+  {id:1,a:'Weatherford International',o:'Job Planning POC',st:'Solution Design',t:1,amt:300000,cl:'Sep 30',sg:'Oilfield services',cx:'POC proposal issued for AI-powered wireline job planning. Strong alignment with Cohere North document intelligence: well summaries, completion reports, and field ticket automation. Highest-probability Q3 close in the portfolio.',ac:['Confirm POC kickoff date and technical champion this week','Define 3 measurable success criteria with the Weatherford team','Lock executive sponsor — elevate to VP level if not already there','Issue formal SOW with Johnny and Baljinder aligned on scope']},
+  {id:2,a:'EPRI',o:'PowerSAFE.ai co-development',st:'Solution Design',t:1,amt:300000,cl:'Sep 30',sg:'Power & utilities',cx:'MoU signed. PowerSAFE.ai co-development actively underway. Strongest institutional partnership in the portfolio. Converting this MoU to a commercial agreement before Q3 closes is the single most important deal action this month.',ac:['Convert MoU to commercial agreement — SOW and pricing this week','Define Phase 1 milestones and payment triggers with EPRI team','Assign Baljinder as dedicated FDE for the co-development sprint','Schedule quarterly steering committee with EPRI leadership']},
+  {id:3,a:'Southern Company',o:'Embed / VPC deployment',st:'Solution Design',t:1,amt:100000,cl:'Sep 30',sg:'Power & utilities',cx:'VPC embed deployment scoped. Smaller deal at $100K but strategically critical as a beachhead. Close this to create momentum for the larger $300K discovery opportunity in the same account. The two deals are linked.',ac:['Run technical validation session with Southern IT and security now','Confirm VPC architecture against their Azure cloud environment','Push contract to legal for review — Q3 close requires urgency today','Use this close explicitly to accelerate the $300K discovery opportunity']},
+  {id:4,a:'South Central Power',o:'Regulated utility POC',st:'Solution Design',t:1,amt:300000,cl:'Sep 30',sg:'Power & utilities',cx:'Demo package and POC proposal delivered. Regulated utility evaluation underway. NERC CIP compliance framing is the strongest urgency driver — the mandate is not optional for this account.',ac:['Follow up with eval committee on proposal status — do not wait','Request stakeholder meeting with CTO/CISO to address compliance questions','Lead with NERC CIP mandate as the primary urgency driver in every conversation','Get Johnny on a technical call to resolve remaining architecture concerns']},
+  {id:5,a:'Enbridge',o:'North platform pilot',st:'Solution Design',t:2,amt:300000,cl:'Dec 31',sg:'Midstream',cx:'Active pilot opportunity. Two concurrent Enbridge deals total $600K. The pilot is the entry point; LP Commercial is the larger strategic play. Coordinate them so they reinforce each other rather than compete.',ac:['Finalize pilot architecture and use case scope with Johnny this month','Issue commercial proposal with a clear pilot-to-production path','Confirm executive sponsor — coordinate with Sam Barnett on elevation','Align pilot timeline to LP Commercial POC to avoid resource conflict']},
+  {id:6,a:'Enbridge',o:'LP Commercial Operations',st:'Solution Design',t:2,amt:300000,cl:'Dec 31',sg:'Midstream',cx:'Eight-agent architecture scoped for crude movement change management. POC workshop planned. More technically complex than the pilot — Baljinder is critical here. Total Enbridge exposure is $600K across both deals.',ac:['Schedule POC scoping workshop with Enbridge LP ops team this month','Present 8-agent architecture deck to technical decision-makers','Define crude movement success metrics before the workshop','Align Baljinder as lead FDE for POC sprint — confirm availability now']},
+  {id:7,a:'Occidental Petroleum',o:'North platform',st:'Solution Design',t:2,amt:300000,cl:'Dec 31',sg:'Upstream O&G',cx:'Patrick Bangert (VP and Chief of AI at Oxy) is the key contact — book endorsement outreach sent via Selling in the Forge. A unique relationship entry. Oxy has serious AI ambitions and the budget to match.',ac:['Follow up on book endorsement outreach to Patrick Bangert','Request executive briefing — lead with upstream exploration AI use cases','Build an Oxy-specific value model tied to their AI transformation roadmap','Propose North platform demo focused on exploration data intelligence']},
+  {id:8,a:'ONEOK',o:'New business',st:'Discovery',t:2,amt:200000,cl:'Nov 30',sg:'Midstream',cx:'ONEOK tech stack fully mapped: myQuorum, ELSA, SAP, AVEVA PI historian. Stack intelligence is a key differentiator for a targeted demo. Earliest close date in Discovery stage — needs urgency now.',ac:['Build ONEOK-specific demo showing North on their actual stack (myQuorum + SAP + AVEVA)','Position Cohere North as the AI layer across historian, ERP, and compliance systems','Request a discovery workshop with IT and pipeline ops stakeholders this month','Lead with PHMSA pipeline integrity angle to create regulatory urgency']},
+  {id:9,a:'OPG',o:'North platform',st:'Discovery',t:2,amt:300000,cl:'Dec 18',sg:'Nuclear',cx:'Ontario Power Generation. 28-contact org directory built. Strict data sovereignty requirements — sovereign/air-gapped deployment is a compliance mandate here, not a preference. Dec 18 close requires POC scope agreed by October.',ac:['Use OPG org directory — identify EVP Digital as economic buyer','Lead with CNSC regulatory compliance and sovereign deployment architecture','Present nuclear use cases: engineering doc intelligence, maintenance AI','Accelerate: Dec 18 close means POC scope must be locked by October']},
+  {id:10,a:'Southern Company',o:'Engineering document intelligence',st:'Discovery',t:2,amt:300000,cl:'Dec 31',sg:'Nuclear',cx:'Southern Nuclear contacts mapped: Hans Brown, Tom Wilson, James Goosby, Earl Berry. Pairs with the $100K VPC embed deal in the same account — use the VPC close to build momentum for this larger opportunity.',ac:['Reach out to Hans Brown and Tom Wilson for a discovery call this month','Use the VPC embed close as proof of momentum in the account','Frame engineering doc intelligence around NRC compliance documentation requirements','Treat both Southern Company opportunities as a single unified account play']},
+  {id:11,a:'Murphy Oil Corporation',o:'North platform',st:'Discovery',t:2,amt:300000,cl:'Dec 31',sg:'Upstream O&G',cx:'Executive intelligence brief completed. Sales slides built with NOV Max Platform integration architecture. Strong use cases: completion optimization, land/lease document analysis, well planning support.',ac:['Use the Murphy intel brief to open an executive briefing conversation now','Propose a structured discovery workshop — lead with the NOV Max integration story','Present the upstream O&G use case deck (16-slide deck ready)','Identify IT sponsor alongside business champion for dual-thread coverage']},
+  {id:12,a:'Enterprise Products Partners',o:'New business',st:'Discovery',t:2,amt:300000,cl:'Dec 31',sg:'Midstream',cx:'Largest midstream MLP in North America. PHMSA pipeline integrity compliance is the highest-urgency regulatory driver. Natural entry via the four-campaign regulatory framework already built.',ac:['Open with PHMSA pipeline integrity angle — regulatory mandate creates urgency','Request discovery call with pipeline integrity and digital ops stakeholders','Map Enterprise tech stack using the ONEOK playbook as the model','Pair 29-year midstream operational background with a targeted use case brief']},
+  {id:13,a:'Edison International',o:'North platform',st:'Discovery',t:2,amt:300000,cl:'Dec 31',sg:'Power & utilities',cx:'Met at Reuters Global Energy Forum (June 23-24). Warm contact. California IOU with significant wildfire liability — NERC CIP and vegetation management AI are the highest-urgency pain points.',ac:['Send post-Reuters follow-up brief this week — do not let this go cold','Lead with wildfire and vegetation management AI (NERC CIP compliance framing)','Reference Southern California Edison operational context in outreach','Request a discovery call — use the Reuters meeting as the explicit entry point']},
+  {id:14,a:'Rextag',o:'Discovery',st:'Discovery',t:2,amt:100000,cl:'Dec 31',sg:'Data & analytics',cx:'Energy data and mapping company. Possible Cohere API integration into their data products. Smallest deal in Tier 2 at $100K — qualify fast to determine fit, then pursue or deprioritize accordingly.',ac:['Run a focused 30-min discovery call to qualify technical fit quickly','Determine: API integration into their products, or internal productivity tool?','Set clear qualification criteria — do not over-invest ahead of this call','Explore whether Rextag could serve as a channel or reseller partner']},
+  {id:15,a:'Con Edison',o:'North platform',st:'Introduction',t:3,amt:300000,cl:'Dec 31',sg:'Power & utilities',cx:'Met at Reuters Global Energy Forum (June 23-24). Warm meeting. New York IOU with major grid modernization investment underway. One of the three highest-value Reuters utility contacts — act this week.',ac:['Send post-Reuters follow-up brief this week — do not let this go cold','Lead with NERC CIP grid reliability and outage prediction use cases','Request a discovery call using the Reuters meeting as the explicit entry point','Reference NY Public Service Commission regulatory context to create urgency']},
+  {id:16,a:'SMUD',o:'North platform',st:'Introduction',t:3,amt:300000,cl:'Dec 31',sg:'Power & utilities',cx:'Met at Reuters (June 23-24). Sacramento Municipal Utility District — public power, not an IOU. NERC CIP still applies. Strong clean energy mandate creates appetite for AI adoption. Warm contact, act now.',ac:['Send post-Reuters follow-up with a SMUD-specific brief this week','Frame Cohere North around public utility data sovereignty and compliance','Lead with NERC CIP and grid operations AI use cases','Request a discovery call — the conversation is warm from Reuters']},
+  {id:17,a:'National Grid',o:'North platform (US Operations)',st:'Introduction',t:3,amt:300000,cl:'Dec 31',sg:'Power & utilities',cx:'Met at Reuters (June 23-24). Major IOU operating in NY and New England. NERC CIP and infrastructure modernization are the priority pain points. UK parent relationship is a long-term strategic angle.',ac:['Send post-Reuters follow-up — personalize to themes from the conversation','Lead with grid reliability AI and NERC CIP compliance framing','Request a discovery call from your Reuters contact this week','Explore UK parent company connection if the US motion gains traction']},
+  {id:18,a:'Baker Hughes',o:'Digital / North platform',st:'Introduction',t:3,amt:250000,cl:'Dec 31',sg:'Oilfield services',cx:'Competitive positioning complete — mapped against Cordant (internal), Azure OpenAI, and C3.ai. Air-gapped OT deployment for field operations is the strongest differentiator. This is where Cohere North wins outright.',ac:['Request a technical meeting focused on OT and air-gapped deployment use cases','Lead with the competitive positioning: Cordant is internal, C3.ai is expensive','Frame Cohere North as the sovereign AI layer over their industrial IoT data','Identify the BH digital team lead — they operate separately from the Cordant org']},
+  {id:19,a:'ExxonMobil',o:'North for Upstream',st:'Introduction',t:3,amt:300000,cl:'Dec 31',sg:'Upstream O&G',cx:'Largest US integrated oil company. Upstream exploration and Low Carbon Solutions both have active AI investment programs. Your 29-year operational background gives unique credibility here.',ac:['Identify the right entry point: upstream data science team or IT organization','Lead with the upstream O&G use case deck (16-slide deck ready)','Use GE/Siemens/Waukesha background for operational credibility in outreach','Start with one specific use case anchor — do not open with the platform']},
+  {id:20,a:'Holtec International',o:'North platform',st:'Introduction',t:3,amt:250000,cl:'Dec 31',sg:'Nuclear',cx:'Nuclear technology company focused on SMRs and decommissioning. Strict data sovereignty requirements. Cohere North air-gapped deployment is a hard compliance requirement here — not a preference.',ac:['Open with nuclear-specific sovereign deployment positioning','Lead with NRC regulatory documentation intelligence as the primary use case','Reference the OPG motion as a comparable nuclear operator playbook','Request a technical discovery call with Holtec digital or engineering team']},
+  {id:21,a:'Noble Corp',o:'Offshore drilling',st:'Introduction',t:3,amt:300000,cl:'Dec 31',sg:'Upstream O&G',cx:'Offshore drilling contractor. Air-gapped deployment for rig operations is a hard requirement. Use cases: drilling operations intelligence, maintenance document AI, well planning support.',ac:['Lead with offshore/air-gapped deployment as a compliance-mandated capability','Open with well planning and maintenance doc intelligence use cases','Use 29 years of upstream operational background for outreach credibility','Identify the digital transformation or IT lead within drilling operations']},
+  {id:22,a:'Nabors Industries',o:'North platform',st:'Introduction',t:3,amt:300000,cl:'Dec 31',sg:'Oilfield services',cx:'Global drilling contractor with proprietary RIGOS platform. Cohere North can serve as the AI intelligence layer over RIGOS data — operations optimization and HSE document intelligence.',ac:['Research RIGOS platform capabilities before initial outreach','Position Cohere North as the AI layer that enhances RIGOS — not replaces it','Lead with drilling operations and HSE document intelligence use cases','Identify the digital innovation or IT lead connected to the RIGOS team']},
+  {id:23,a:'SLB',o:'North for Customer Operations',st:'Introduction',t:3,amt:300000,cl:'Dec 31',sg:'Oilfield services',cx:"SLB has an active AI platform (Gaia). Compete on sovereign deployment and fine-tunable domain models vs. Gaia's generalist architecture. Largest oilfield services company globally — long-cycle enterprise motion.",ac:['Map Cohere North against SLB Gaia: sovereign, fine-tunable, OT-ready wins','Identify the SLB customer operations or digital team stakeholder','Lead with field service document intelligence and operations optimization AI','Long-cycle enterprise motion — start relationship-building now, expect 6-9 months']},
+  {id:24,a:'EQT Energy',o:'North platform',st:'Introduction',t:3,amt:300000,cl:'Dec 31',sg:'Upstream O&G',cx:'Largest natural gas producer in the US. Appalachian basin focus. Strong fit for land/lease document AI, PHMSA compliance monitoring, and natural gas operations intelligence.',ac:['Open with natural gas upstream use cases: land/lease AI and PHMSA compliance','Lead with Cohere North sovereign deployment for sensitive operational data','Request a discovery call with EQT digital or land operations team','Use upstream operational background to anchor credibility in initial outreach']},
+  {id:25,a:'TC Energy',o:'Energy Trading — North',st:'Introduction',t:3,amt:300000,cl:'Mar 31, 2027',sg:'Midstream',cx:'Canadian pipeline and energy infrastructure giant. Energy trading is the entry use case. Q1 2027 timeline — begin relationship-building outreach now and nurture through Q4.',ac:['Lead with energy trading AI: contract intelligence, market analysis, risk monitoring','Identify the TC Energy trading desk or commercial analytics team','Build a TC Energy brief using the Enbridge playbook as a reference','Plan Q4 2026 discovery conversation explicitly for a Q1 2027 conversion']},
+  {id:26,a:'California Resources Corporation',o:'North platform',st:'Introduction',t:3,amt:300000,cl:'Mar 31, 2027',sg:'Upstream O&G',cx:'California upstream operator with significant regulatory complexity — CARB, DOGGR. Environmental compliance AI is the differentiated entry point. Q1 2027 close — begin outreach this quarter.',ac:['Lead with California environmental compliance AI (CARB and DOGGR mandates)','Build a CRC-specific brief emphasizing regulatory intelligence capabilities','Identify the CRC digital or ESG/compliance lead for initial outreach','Begin relationship-building outreach this quarter to seed Q1 2027 pipeline']},
+  {id:27,a:'Williams',o:'North for Upstream Land/Lease',st:'Introduction',t:3,amt:300000,cl:'Mar 31, 2027',sg:'Midstream',cx:'Major natural gas midstream company. Land/lease document AI is the specific entry use case — highly relevant for contract-heavy operations. Q1 2027 close, start outreach now.',ac:['Lead with land/lease document AI: contract extraction, obligation tracking, compliance','Identify Williams IT or land operations stakeholder for initial outreach','Use Murphy Oil or EQT land/lease playbook as the reference motion','Begin outreach this quarter — Q1 close requires Q3 pipeline entry']},
+  {id:28,a:'Cheniere Energy',o:'North for Process Engineering',st:'Introduction',t:3,amt:100000,cl:'Mar 31, 2027',sg:'LNG',cx:'Largest US LNG exporter. Process engineering is the entry use case — technical document intelligence for LNG liquefaction and terminal operations. Strategic LNG vertical beachhead at $100K.',ac:['Lead with LNG process engineering AI: technical doc and SOP analysis','Leverage the LNG sales play and sub-vertical positioning materials already built','Identify the Cheniere process engineering or digital transformation lead','Treat as a LNG vertical beachhead — $100K entry, expand from there']}
+];
+
+/* STATUS PERSISTENCE */
+let STATUS={};
+try{STATUS=JSON.parse(localStorage.getItem('cohere_pipeline_status')||'{}');}catch(e){STATUS={};}
+
+function getS(id){return STATUS[id]||{reg:false,poc:false,ob:'ns'};}
+function saveS(){try{localStorage.setItem('cohere_pipeline_status',JSON.stringify(STATUS));}catch(e){}}
+function ensureS(id){if(!STATUS[id])STATUS[id]={reg:false,poc:false,ob:'ns'};}
+
+/* COMPLETION */
+function compN(id){const s=getS(id);return(s.reg?1:0)+(s.poc?1:0)+(s.ob==='done'?1:0);}
+
+function updatePill(id){
+  const pill=document.getElementById('cp-'+id);
+  if(!pill)return;
+  const n=compN(id);
+  pill.textContent=n===3?'Complete':n+'/3';
+  pill.className='comp-pill'+(n===0?'':n===1?' p1':n===2?' p2':' p3');
+}
+
+/* SUMMARY PROGRESS */
+function updateSummary(){
+  let reg=0,poc=0,ob=0;
+  D.forEach(d=>{const s=getS(d.id);if(s.reg)reg++;if(s.poc)poc++;if(s.ob==='done')ob++;});
+  const tot=D.length;
+  document.getElementById('pg-reg').textContent=reg+' / '+tot;
+  document.getElementById('pf-reg').style.width=Math.round(reg/tot*100)+'%';
+  document.getElementById('pg-poc').textContent=poc+' / '+tot;
+  document.getElementById('pf-poc').style.width=Math.round(poc/tot*100)+'%';
+  document.getElementById('pg-ob').textContent=ob+' / '+tot;
+  document.getElementById('pf-ob').style.width=Math.round(ob/tot*100)+'%';
+}
+
+/* CHECKBOX CHANGE */
+function onCheck(id,field){
+  ensureS(id);
+  const el=document.getElementById(field+'-'+id);
+  if(!el)return;
+  STATUS[id][field]=el.checked;
+  const lbl=el.closest('.chk-lbl');
+  if(lbl)lbl.classList.toggle('ck',el.checked);
+  saveS();updatePill(id);updateSummary();
+}
+
+/* ONBOARDING SEGMENT */
+function setOnboard(id,val,btn){
+  ensureS(id);
+  STATUS[id].ob=val;
+  saveS();
+  const seg=document.getElementById('ob-'+id);
+  if(seg){seg.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('seg-on'));btn.classList.add('seg-on');}
+  updatePill(id);updateSummary();
+}
+
+/* POPULATE STATUS after render */
+function populateStatus(){
+  D.forEach(d=>{
+    const s=getS(d.id);
+    ['reg','poc'].forEach(f=>{
+      const el=document.getElementById(f+'-'+d.id);
+      if(el){el.checked=s[f];const lbl=el.closest('.chk-lbl');if(lbl)lbl.classList.toggle('ck',s[f]);}
+    });
+    const seg=document.getElementById('ob-'+d.id);
+    if(seg){const vals=['ns','ip','done'];seg.querySelectorAll('.seg-btn').forEach((b,i)=>b.classList.toggle('seg-on',s.ob===vals[i]));}
+    updatePill(d.id);
+  });
+}
+
+/* RESET ALL */
+function resetAll(){
+  if(!confirm('Reset all status fields for all 28 deals?'))return;
+  STATUS={};saveS();populateStatus();updateSummary();
+}
+
+/* TOGGLE CARD */
+function tog(id){
+  const exp=document.getElementById('x'+id);
+  if(!exp)return;
+  const isOpen=exp.style.display!=='none';
+  D.forEach(d=>{
+    const x=document.getElementById('x'+d.id);
+    const l=document.getElementById('lbl'+d.id);
+    const c=document.getElementById('c'+d.id);
+    if(x)x.style.display='none';
+    if(l)l.innerHTML='<i class="ti ti-chevron-down" style="font-size:12px;vertical-align:-1px"></i> Strategy';
+    if(c)c.classList.remove('open');
+  });
+  if(!isOpen){
+    exp.style.display='block';
+    const l=document.getElementById('lbl'+id);if(l)l.innerHTML='<i class="ti ti-chevron-up" style="font-size:12px;vertical-align:-1px"></i> Hide';
+    const c=document.getElementById('c'+id);if(c)c.classList.add('open');
+  }
+}
+
+/* COPY PROMPT */
+function copyPrompt(id){
+  const d=D.find(x=>x.id===id);if(!d)return;
+  const prompt='Go deeper on '+d.a+' ('+d.o+') — what are the key obstacles, competitive risks, and the exact conversation to have in the next 30 days to advance or close this deal?';
+  navigator.clipboard.writeText(prompt).then(()=>{
+    const btn=document.getElementById('dp-'+id);
+    if(btn){
+      const orig=btn.innerHTML;
+      btn.textContent='Copied to clipboard!';
+      btn.style.color='var(--copper)';btn.style.borderColor='var(--copper)';
+      setTimeout(()=>{btn.innerHTML=orig;btn.style.color='';btn.style.borderColor='';},2200);
+    }
+  }).catch(()=>{alert('Prompt:\n\n'+prompt);});
+}
+
+/* HELPERS */
+function fmt(n){return '$'+(n/1000).toFixed(0)+'K';}
+function tbdg(t){
+  if(t===1)return '<span class="bdg b-r"><i class="ti ti-clock" style="font-size:10px"></i>Close now</span>';
+  if(t===2)return '<span class="bdg b-a"><i class="ti ti-arrow-right" style="font-size:10px"></i>Advance</span>';
+  return '<span class="bdg b-g"><i class="ti ti-plus" style="font-size:10px"></i>Build</span>';
+}
+
+/* RENDER */
+function render(list){
+  document.getElementById('dgrid').innerHTML=list.map(d=>`
+<div class="deal" id="c${d.id}" onclick="tog(${d.id})">
+  <div class="card-top">
+    <div class="card-left">
+      <div class="card-acct">${d.a}</div>
+      <div class="card-opp">${d.o}</div>
+    </div>
+    <div class="card-amt" style="color:${d.t===1?'var(--red)':d.t===2?'var(--amber)':'var(--green)'}">${fmt(d.amt)}</div>
+  </div>
+  <div class="bdg-row">
+    ${tbdg(d.t)}
+    <span class="bdg b-n">${d.st}</span>
+    <span class="bdg b-n"><i class="ti ti-calendar" style="font-size:10px"></i>${d.cl}</span>
+  </div>
+  <div class="card-seg">${d.sg}</div>
+  <div class="status-block" onclick="event.stopPropagation()">
+    <div class="status-checks">
+      <label class="chk-lbl" id="rc-${d.id}">
+        <input type="checkbox" id="reg-${d.id}" onchange="onCheck(${d.id},'reg')">
+        Regulatory review complete
+      </label>
+      <label class="chk-lbl" id="pc-${d.id}">
+        <input type="checkbox" id="poc-${d.id}" onchange="onCheck(${d.id},'poc')">
+        Top 5 POC use cases established
+      </label>
+    </div>
+    <div class="status-ob">
+      <span class="ob-lbl">Vendor onboarding</span>
+      <div class="seg-ctrl" id="ob-${d.id}">
+        <button class="seg-btn seg-on" onclick="setOnboard(${d.id},'ns',this)">Not started</button>
+        <button class="seg-btn" onclick="setOnboard(${d.id},'ip',this)">In progress</button>
+        <button class="seg-btn" onclick="setOnboard(${d.id},'done',this)">Complete</button>
+      </div>
+      <span class="comp-pill" id="cp-${d.id}">0/3</span>
+    </div>
+  </div>
+  <div class="card-expand" id="x${d.id}">
+    <p class="ctx-txt">${d.cx}</p>
+    <div class="acts-lbl">Recommended next actions</div>
+    <ul class="acts">${d.ac.map((a,i)=>`<li><span class="anum">${i+1}</span><span>${a}</span></li>`).join('')}</ul>
+    <button class="deep-btn" id="dp-${d.id}" onclick="event.stopPropagation();copyPrompt(${d.id})">
+      <i class="ti ti-copy" style="font-size:12px"></i>
+      Copy deep-dive prompt for Claude
+    </button>
+  </div>
+  <div class="tog-row" id="lbl${d.id}">
+    <i class="ti ti-chevron-down" style="font-size:12px;vertical-align:-1px"></i> Strategy
+  </div>
+</div>`).join('');
+  populateStatus();
+  updateSummary();
+}
+
+/* FILTER */
+function doFilter(f,btn){
+  document.querySelectorAll('#ftabs .fbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  render(f==='all'?D:D.filter(d=>d.t===f));
+}
+
+/* CHART */
+function initChart(){
+  const ctx=document.getElementById('cdChart').getContext('2d');
+  new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:['Sep 30','Nov 30','Dec 18','Dec 31',"Mar '27"],
+      datasets:[{
+        data:[1.0,0.2,0.3,5.1,1.0],
+        backgroundColor:['rgba(217,95,95,.22)','rgba(201,143,26,.22)','rgba(201,143,26,.22)','rgba(74,143,212,.22)','rgba(74,168,118,.22)'],
+        borderColor:['#d95f5f','#c98f1a','#c98f1a','#4a8fd4','#4aa876'],
+        borderWidth:1.5,
+        borderRadius:4
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:c=>' $'+c.parsed.y.toFixed(1)+'M · '+[4,1,1,18,4][c.dataIndex]+' deal'+([1,2].includes(c.dataIndex)?'':'s')}}
+      },
+      scales:{
+        x:{ticks:{color:'#555',font:{size:11,family:"'Space Grotesk',sans-serif"}},grid:{display:false}},
+        y:{ticks:{callback:v=>'$'+v+'M',color:'#555',font:{size:11,family:"'Space Grotesk',sans-serif"}},grid:{color:'rgba(255,255,255,.05)'},suggestedMax:6}
+      }
+    }
+  });
+}
+
+/* INIT */
+document.getElementById('today-date').textContent=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+render(D);
+initChart();
+</script>
+</body>
+</html>
